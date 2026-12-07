@@ -1,26 +1,33 @@
+
+***
+
 # Recruitment Management System
 
-**2026 implementation: Java 21 + Spring Boot + Spring Data JPA + MySQL 8.4.** I retained the browser interface and interaction design from the FastAPI implementation while migrating the REST backend to Spring Boot and preserving the `/api/*` contract. The Python baseline is in `legacy-fastapi/`.
+A recruitment tracking system covering job posting, application tracking, and candidate management. Built with Java 21, Spring Boot, Spring Data JPA, and MySQL 8.4.
 
-This project is a demonstration, not a production ATS. All seeded names, emails, positions, counts, and activity are fictional synthetic records. Do not enter real applicant information: authentication and production privacy controls are not included.
 
-![Synthetic recruitment overview](docs/screenshots/overview.webp)
 
-## Run the full app
 
-Requires Docker Desktop with Compose. From this directory:
+## Run
+
+Requires Docker Desktop with Compose.
 
 ```sh
 docker compose up --build
 ```
 
-Open <http://localhost:8000>. MySQL data is stored in a named volume and survives app restarts. To reset the local synthetic database, run `docker compose down -v` and start it again. To start empty, run `RMS_SEED_DEMO=false docker compose up --build`.
+Open <http://localhost:8000>.
 
-The default Compose credentials are for a local synthetic demo only. Override `MYSQL_PASSWORD` and `MYSQL_ROOT_PASSWORD` for a non-demo deployment. The service has no authentication and should not be exposed publicly with demo credentials.
+| Task | Command |
+|---|---|
+| Reset the database | `docker compose down -v`, then start again |
+| Start without seed data | `RMS_SEED_DEMO=false docker compose up --build` |
 
-## API and behavior
+MySQL data is stored in a named volume and survives restarts. Set `MYSQL_PASSWORD` and `MYSQL_ROOT_PASSWORD` for any use beyond the local demo.
 
-The static HTML/CSS/JavaScript frontend is served by Spring Boot. API paths and JSON fields remain compatible with the FastAPI version:
+## API
+
+Spring Boot serves the frontend and the REST API from the same origin. Routes and JSON fields match the earlier FastAPI version.
 
 | Area | Routes |
 |---|---|
@@ -29,22 +36,31 @@ The static HTML/CSS/JavaScript frontend is served by Spring Boot. API paths and 
 | Applications | `GET/POST /api/applications`, `GET /api/applications/{id}`, `PATCH /api/applications/{id}/stage` |
 | Audit | `GET /api/audit?limit=40` |
 
-Filtering accepts `search`, `job_id`, and `stage`. The workflow has six stages: `applied → screening → interview → offer → hired`, with `rejected` allowed from every active stage. Stage updates require `expected_version`; stale requests and invalid transitions return HTTP 409. Email is normalized case-insensitively; a candidate can apply to multiple jobs, but duplicate applications to one job are rejected. A closed job accepts no new applications. Accepted job/application changes create operation-event records in the same transaction.
+Filters: `search`, `job_id`, `stage`.
 
-## Workflow rules and scope
+```text
+applied → screening → interview → offer → hired
+```
 
-The following reasons explain the 2026 demonstration design; they are not evidence of universal recruiting practice or a validated user requirement. Five ordered progress states plus one rejection outcome make six displayed stages.
+- `rejected` is reachable from every active stage. `hired` and `rejected` are terminal.
+- Stage updates require `expected_version`. Stale versions and invalid transitions return HTTP 409.
+- Emails are normalized case-insensitively.
+- A candidate can apply to multiple jobs, with one application per job.
+- Closed jobs reject new applications and keep existing ones.
+- Each accepted change commits with its operation event in one transaction.
 
-| Implemented rule | Design reason | Unsupported exception |
-| --- | --- | --- |
-| Applied → Screening → Interview → Offer → Hired; no skipping or backward moves | Makes each change explicit and the next action inspectable | Fast-track hiring, correction/backtracking and parallel stages |
-| Rejection from any active stage; Hired and Rejected are terminal | Preserves a simple final outcome without silently reopening it | Candidate withdrawal, offer declined and reopening a rejected application; these must not be relabelled as employer rejection |
-| One application per candidate email and job | Prevents duplicate records within this demo | Reapplication to the same job or separate recruitment cycles |
-| Interview is one stage | Keeps the overview compact | Multiple interview rounds and interview scheduling |
-| Closed jobs reject new applications; existing applications remain | Separates intake availability from existing workflow | Automatically cancelling active applications when a job closes |
-| Application updates require the current version | Detects stale edits | Automatic conflict merging or a multi-user approval workflow |
+## Workflow design
 
-A different operational setting may require additional states and explicit event types. The current model should be evaluated with recruiters before extending it; rejected must not stand in for every reason an application ends.
+| Rule | Reason | Out of scope |
+|---|---|---|
+| Linear stages, no skipping or backward moves | Every change is explicit and the next action is visible | Fast-track hiring, corrections, parallel stages |
+| Rejection from any active stage; Hired and Rejected are terminal | Final outcomes stay fixed | Candidate withdrawal, declined offers, reopening |
+| One application per candidate email and job | Prevents duplicates | Reapplication, separate recruitment cycles |
+| Single Interview stage | Keeps the overview compact | Multiple rounds, scheduling |
+| Closed jobs reject new applications; existing ones remain | Separates intake from work in progress | Auto-cancelling active applications |
+| Updates require the current version | Detects stale edits | Conflict merging, multi-user approval |
+
+These rules are my design decisions and have not been validated with recruiters. Withdrawal and declined offers need their own outcome states, separate from employer rejection.
 
 ## Architecture
 
@@ -58,52 +74,71 @@ Spring Boot REST controllers ── services/repositories (Spring Data JPA)
                └── MySQL 8.4 (jobs, candidates, applications, audit_events)
 ```
 
-Database constraints protect stage/status domains, normalized unique email, foreign keys, and one application per candidate/job. JPA optimistic locking backs the existing explicit application version. Migration files are in `src/main/resources/db/migration/`.
+Database constraints enforce stage and status domains, unique normalized email, foreign keys, and one application per candidate and job. JPA optimistic locking backs the application version. Migrations are in `src/main/resources/db/migration/`.
 
-## Test and build
+## Tests
 
-Requires Java 21, Maven 3.9+, and Docker for Testcontainers:
+Requires Java 21, Maven 3.9+, and Docker for Testcontainers.
 
 ```sh
 mvn verify
 ```
 
-`RecruitmentApiIntegrationTest` exercises seeded synthetic data, job/application creation, closed-job behavior, search, valid/invalid transitions, optimistic version conflicts, scoped histories, duplicate prevention, and audit persistence against real MySQL 8.4. Locally the test uses Testcontainers; GitHub Actions runs the same test against its MySQL service container.
+`RecruitmentApiIntegrationTest` runs against MySQL 8.4, using Testcontainers locally and a MySQL service container on GitHub Actions.
 
-**Verified on GitHub Actions:** [run 42068376340](https://github.com/ivyhongzhan/recruitment-management-system/actions/runs/42068376340) — `mvn verify` passed with **5 tests, 0 failures, 0 errors, 0 skipped** on MySQL 8.4. The tests exercise all six stages, rejection, duplicate/case-insensitive candidate handling, literal wildcard search, closed/reopened jobs, validation, audit history and HTTP frontend/API serving. A CI smoke test wrote a job, restarted the Spring Boot process, and read the same MySQL record back successfully. JavaScript syntax also passed.
+[Run 42068376340](https://github.com/ivyhongzhan/recruitment-management-system/actions/runs/42068376340): **5 tests, 0 failures, 0 errors, 0 skipped**.
 
-## Migration baseline and verification
+Coverage:
 
-The FastAPI/SQLite baseline is retained under `legacy-fastapi/` and `README_FASTAPI_BASELINE.md`, separate from the runnable Java module. Before migration, its integration suite passed **15/15** under Python 3.14. The browser interface and interaction behavior are retained in `src/main/resources/static/`, alongside the earlier UX screenshots and portfolio pages.
+- Seeded data, job and application creation
+- All six stages, rejection, valid and invalid transitions
+- Optimistic version conflicts
+- Duplicate prevention and case-insensitive candidate handling
+- Literal wildcard search
+- Closed and reopened jobs
+- Validation, scoped histories, audit persistence
+- Frontend and API serving over HTTP
 
-The online portfolio Demo is a separate static GitHub Pages artifact. Its interactions persist in browser localStorage until reset or cleared; it is **not connected to this MySQL database** and is not a cloud-backed deployment.
+A CI smoke test wrote a job, restarted Spring Boot, and read the same record back from MySQL. JavaScript syntax checks passed.
 
-## Original capstone and 2026 reconstruction
+## FastAPI baseline
 
-For my **2021 BEng capstone**, I designed and implemented job posting, application tracking, and candidate management with **Spring Boot and MySQL**. I conducted **think-aloud usability testing with 8 participants** and used the findings to revise the interface.
+The FastAPI/SQLite version is in `legacy-fastapi/`, documented in `README_FASTAPI_BASELINE.md`. Its integration suite passed 15/15 under Python 3.14 before migration.
 
-The code in this repository is a **2026 reconstruction**, not recovered thesis source. The current interface and backend have engineering tests, but no new participant study has been conducted for this version. The case studies are in `portfolio/`.
+The browser UI carried over unchanged to `src/main/resources/static/`.
 
-## Research analytics extension (Recruitment Lens, 2026)
+The online portfolio Demo is a static GitHub Pages build. It stores interactions in browser localStorage and runs independently of this MySQL database.
 
-A separate [read-only browser demo](https://ivyhongzhan.github.io/Ivyhongzhan/assets/recruitment-lens.html) explores how recruitment stage-reach fractions, subgroup denominators, and event histories can be presented transparently. Its [self-contained HTML/CSS/JavaScript source and methodological limits](analytics-lens/README.md) are in `analytics-lens/`. The 360 records are entirely synthetic.
+## Capstone background
 
-This addition illustrates **HCI interface choices**, **computational descriptive analysis**, and **information-systems provenance**. It does **not** use this application's Java API or MySQL database, conduct hiring decisions, or establish an empirical fairness finding.
+For my 2021 BEng capstone I designed and implemented job posting, application tracking, and candidate management with Spring Boot and MySQL. I ran think-aloud usability testing with 8 participants and revised the interface from the findings.
 
-## Repository contents
+The code here was rebuilt in 2026; the thesis source was not recovered. This version has engineering tests and no new participant study. Case studies are in `portfolio/`.
+
+## Recruitment Lens (2026)
+
+[Recruitment Lens](https://ivyhongzhan.github.io/Ivyhongzhan/assets/recruitment-lens.html) is a read-only browser demo that presents recruitment stage-reach fractions, subgroup denominators, and event histories. It uses 360 synthetic records.
+
+It covers HCI interface choices, computational descriptive analysis, and information-systems provenance. Source and methodological limits are in [analytics-lens/README.md](analytics-lens/README.md).
+
+The demo runs independently of the Java API and MySQL database. It makes no hiring decisions, and its synthetic data supports no empirical fairness finding.
+
+## Evaluation
+
+The [formative evaluation protocol](docs/FORMATIVE_EVALUATION.md) contains task prompts, observation criteria, consent and data-handling preparation, and blank recording templates. The study has not been conducted.
+
+## Audit scope
+
+`/api/audit` and `audit_events` store operation-event history: event and object identifiers, timestamps, and state changes.
+
+The log records no operator identity or authorization, has no tamper-evident protection, and logs rejected requests only partially. Shared deployment requires authentication, role permissions, actor identity, and data-retention controls.
+
+## Repository layout
 
 - `src/main/java`: API, persistence entities, repositories, frontend routes, synthetic seed
 - `src/main/resources/db/migration`: Flyway schema
-- `src/main/resources/static`: carried-forward recruitment UI
+- `src/main/resources/static`: recruitment UI
 - `src/test/java`: MySQL Testcontainers integration tests
-- `legacy-fastapi/`: retained pre-migration application and tests
+- `legacy-fastapi/`: FastAPI application and tests
 - `portfolio/`: research case studies
-- `docs/screenshots/`: interface screenshots from the earlier UX review
-
-## Evaluation and event-history boundaries
-
-The [formative evaluation protocol](docs/FORMATIVE_EVALUATION.md) provides task prompts, observation criteria, consent/data-handling preparation and blank recording templates. It has not been conducted; no usability or efficiency improvement is established.
-
-The API route `/api/audit` and table `audit_events` store **operation-event history**: event and object identifiers, timestamps, and state changes. Accepted updates and their events are stored in the same transaction. The log does not identify an authenticated operator, establish authorization, or provide tamper-evident records; rejected requests are not comprehensively logged.
-
-Authentication, role permissions, actor identity, and data-retention controls would be needed before shared deployment. The current application is intended for isolated use with fictional data.
+- `docs/screenshots/`: screenshots from the earlier UX review
