@@ -113,16 +113,14 @@ The online portfolio Demo is a static GitHub Pages build. It stores interactions
 
 For my 2021 BEng capstone I designed and implemented job posting, application tracking, and candidate management with Spring Boot and MySQL. I ran think-aloud usability testing with 8 participants and revised the interface from the findings.
 
-The code here was rebuilt in 2026; the thesis source was not recovered. This version has engineering tests and no new participant study. Case studies are in `portfolio/`.
 
-## Recruitment Lens (2026)
+## Recruitment Lens 
 
 [Recruitment Lens](https://ivyhongzhan.github.io/Ivyhongzhan/assets/recruitment-lens.html) is a read-only browser demo that presents recruitment stage-reach fractions, subgroup denominators, and event histories. It uses 360 synthetic records.
 
 It covers HCI interface choices, computational descriptive analysis, and information-systems provenance. Source and methodological limits are in [analytics-lens/README.md](analytics-lens/README.md).
 
-The demo runs independently of the Java API and MySQL database. It makes no hiring decisions, and its synthetic data supports no empirical fairness finding.
-
+The demo runs independently of the Java API and MySQL database. 
 ## Evaluation
 
 The [formative evaluation protocol](docs/FORMATIVE_EVALUATION.md) contains task prompts, observation criteria, consent and data-handling preparation, and blank recording templates. The study has not been conducted.
