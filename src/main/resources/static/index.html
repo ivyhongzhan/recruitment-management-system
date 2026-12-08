@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#111e36">
-  <meta name="description" content="Synthetic-data recruiting workflow demonstration for HCI, social computing, and information systems.">
-  <title>Recruitment Management System · Research Demo</title>
+  <meta name="description" content="Candidate screening and recruitment workflow built with Spring Boot and MySQL.">
+  <title>Screening Transparency &amp; Recruitment Workflow · Hong Zhan</title>
   <link rel="stylesheet" href="/static/styles.css">
   <link rel="stylesheet" href="/static/polish.css">
   <script src="/static/app.js" defer></script>
@@ -22,20 +22,20 @@
         <button class="nav-item" data-section="jobs"><span aria-hidden="true">▦</span> Job openings</button>
         <button class="nav-item" data-section="activity"><span aria-hidden="true">◷</span> Activity log</button>
       </nav>
-      <div class="sidebar-note"><span class="sidebar-note-kicker">RESEARCH SANDBOX</span><strong>Explore a real workflow</strong><p>Try reviewing a candidate, updating their stage, then examining the event log.</p><button class="side-action" type="button" data-section="pipeline">Explore pipeline <span aria-hidden="true">↗</span></button><span class="synth-tag">SYNTHETIC DATA ONLY</span></div>
-      <div class="sidebar-footer">Hong Zhan · Systems portfolio · 2026</div>
+      <div class="sidebar-note"><span class="sidebar-note-kicker">SAMPLE WORKSPACE</span><strong>Explore the pipeline</strong><p>Review a candidate, update their stage, and inspect the recorded event log.</p><button class="side-action" type="button" data-section="pipeline">Explore pipeline <span aria-hidden="true">↗</span></button><span class="synth-tag">SAMPLE DATASET</span></div>
+      <div class="sidebar-footer">Hong Zhan · Recruitment Workflow · 2026</div>
     </aside>
 
     <main class="main" id="main-content">
-      <header class="topbar"><div class="breadcrumb"><a href="/portfolio/" title="Open research portfolio">Research portfolio</a> <span aria-hidden="true">/</span> <strong>Recruiting workflows</strong></div><div class="topbar-right"><span class="status-light" aria-hidden="true"></span> Sample workspace <span class="topline-sep" aria-hidden="true">|</span> <span id="clock">—</span></div></header>
+      <header class="topbar"><div class="breadcrumb"><a href="/portfolio/" title="Open project summary">Project summary</a> <span aria-hidden="true">/</span> <strong>Recruiting workflows</strong></div><div class="topbar-right"><span class="status-light" aria-hidden="true"></span> Sample workspace <span class="topline-sep" aria-hidden="true">|</span> <span id="clock">00:00</span></div></header>
       <div class="content">
         <section id="view-overview" class="view" aria-labelledby="overview-title">
-          <div class="heading-row hero-heading"><div><div class="eyebrow">RECRUITMENT OPERATIONS · DEMO WORKSPACE</div><h1 id="overview-title">Track applications and review stage changes.</h1><p class="subtitle">Explore a structured hiring workflow, from a new application to a traceable decision. Every record shown here is fictional.</p></div><button class="primary-button" data-open-dialog="applicant-dialog"><span aria-hidden="true">＋</span> Add applicant</button></div>
-          <section class="quick-start" aria-labelledby="quick-start-heading"><div class="quick-label"><span class="guide-icon" aria-hidden="true">↗</span><div><span class="eyebrow">90-SECOND PRODUCT TOUR</span><h2 id="quick-start-heading">See the entire workflow in three steps</h2><p>Review a candidate · Update a stage · Verify the history</p></div></div><div class="quick-links"><button type="button" data-section="pipeline">1 <span>Review pipeline</span></button><button type="button" data-section="pipeline" data-focus="example-action">2 <span>Move a candidate</span></button><button type="button" data-section="activity">3 <span>See the activity log</span></button></div></section>
+          <div class="heading-row hero-heading"><div><div class="eyebrow">RECRUITMENT WORKFLOW</div><h1 id="overview-title">Track applications and review stage changes.</h1><p class="subtitle">Manage candidate screening across six ordered hiring stages with persistent history.</p></div><button class="primary-button" data-open-dialog="applicant-dialog"><span aria-hidden="true">＋</span> Add applicant</button></div>
+          <section class="quick-start" aria-labelledby="quick-start-heading"><div class="quick-label"><span class="guide-icon" aria-hidden="true">↗</span><div><span class="eyebrow">QUICK WALKTHROUGH</span><h2 id="quick-start-heading">Explore the workflow in three steps</h2><p>Review a candidate · Update a stage · Check the activity log</p></div></div><div class="quick-links"><button type="button" data-section="pipeline">1 <span>Review pipeline</span></button><button type="button" data-section="pipeline" data-focus="example-action">2 <span>Move a candidate</span></button><button type="button" data-section="activity">3 <span>See the activity log</span></button></div></section>
           <div class="metrics" id="metric-cards" aria-live="polite"></div>
           <div class="grid-main">
-            <section class="panel" aria-labelledby="stage-heading"><div class="panel-heading"><div><h2 id="stage-heading">Current pipeline distribution</h2><p>Present-stage counts · denominator: all applications</p></div><span class="mini-tag">SNAPSHOT</span></div><div id="stage-chart" class="stage-chart" role="group" aria-label="Application distribution by stage"></div></section>
-            <section class="panel focus-panel" aria-labelledby="focus-heading"><div class="panel-heading"><div><h2 id="focus-heading">Built to answer three questions</h2><p>Interaction, measurement and system integrity</p></div></div><div class="lens"><span class="lens-icon">01</span><div><strong>Human–Computer Interaction</strong><p>Can users find the next action and recover from a mistake? A user study is proposed, not claimed.</p></div></div><div class="lens"><span class="lens-icon">02</span><div><strong>Computational Social Science</strong><p>What can a current-stage snapshot describe—and what can it not infer?</p></div></div><div class="lens"><span class="lens-icon">03</span><div><strong>Information Systems</strong><p>How can record integrity and state changes stay traceable?</p></div></div></section>
+            <section class="panel" aria-labelledby="stage-heading"><div class="panel-heading"><div><h2 id="stage-heading">Current pipeline distribution</h2><p>Active counts across all applications</p></div><span class="mini-tag">SNAPSHOT</span></div><div id="stage-chart" class="stage-chart" role="group" aria-label="Application distribution by stage"></div></section>
+            <section class="panel focus-panel" aria-labelledby="focus-heading"><div class="panel-heading"><div><h2 id="focus-heading">Design priorities</h2><p>Screening clarity, stage validation, and history tracking</p></div></div><div class="lens"><span class="lens-icon">01</span><div><strong>Human Computer Interaction</strong><p>Surface screening criteria, missing fields, and permitted next stages beside each record.</p></div></div><div class="lens"><span class="lens-icon">02</span><div><strong>Descriptive Metrics</strong><p>Keep stage counts and active filter denominators visible across board and table views.</p></div></div><div class="lens"><span class="lens-icon">03</span><div><strong>Information Systems</strong><p>Enforce stage rules, version checks, and transactional event logs in Spring Boot and MySQL.</p></div></div></section>
           </div>
           <section class="panel recent-panel" aria-labelledby="recent-heading"><div class="panel-heading"><div><h2 id="recent-heading">Latest applications</h2><p>A quick view of recent pipeline records</p></div><button class="text-button" data-section="pipeline">View all <span aria-hidden="true">→</span></button></div><div class="table-scroll"><table><thead><tr><th>Candidate</th><th>Position</th><th>Stage</th><th>Last updated</th></tr></thead><tbody id="recent-body"></tbody></table></div></section>
         </section>
@@ -56,17 +56,17 @@
 
         <section id="view-activity" class="view hidden" aria-labelledby="activity-title">
           <div class="heading-row"><div><div class="eyebrow">PROCESS TRACEABILITY</div><h1 id="activity-title">Activity log</h1><p class="subtitle">Inspect what changed, when it changed, and which record was affected.</p></div></div>
-          <div class="panel"><div class="panel-heading"><div><h2>Most recent events</h2><p>Append-only records within the application interface</p></div></div><div class="table-scroll"><table><thead><tr><th>Time</th><th>Event</th><th>Record</th><th>Change</th></tr></thead><tbody id="audit-body"></tbody></table></div></div>
-          <div class="info-strip">This log is for workflow transparency, not a tamper-proof security audit. The current application has no user authentication.</div>
+          <div class="panel"><div class="panel-heading"><div><h2>Most recent events</h2><p>Recorded transitions in the local database</p></div></div><div class="table-scroll"><table><thead><tr><th>Time</th><th>Event</th><th>Record</th><th>Change</th></tr></thead><tbody id="audit-body"></tbody></table></div></div>
+          <div class="info-strip">Each accepted stage transition and job status update commits with its timestamped event entry in a single transaction.</div>
         </section>
       </div>
-      <footer class="footer">Recruitment Management System · 2026 build · Synthetic demonstration dataset · Not for production or hiring decisions</footer>
+      <footer class="footer">Screening Transparency &amp; Recruitment Workflow · Hong Zhan · Spring Boot &amp; MySQL</footer>
     </main>
   </div>
 
   <dialog id="applicant-dialog" aria-labelledby="applicant-dialog-title">
     <form id="applicant-form"><div class="dialog-heading"><div><div class="eyebrow">NEW APPLICATION</div><h2 id="applicant-dialog-title">Add an applicant</h2></div><button type="button" class="close-button" data-close-dialog aria-label="Close">×</button></div>
-      <p class="dialog-hint">Use fictional names and addresses only. Records are stored locally in this demo database.</p>
+      <p class="dialog-hint">Add a sample candidate record to the local database.</p>
       <label>Full name <input type="text" name="full_name" minlength="2" maxlength="100" required placeholder="e.g., Dana Example" autocomplete="off"></label>
       <label>Email <input type="email" name="email" maxlength="254" required placeholder="dana@example.test" autocomplete="off"></label>
       <label>Position <select name="job_id" id="applicant-job" required><option value="">Select an open job</option></select></label>

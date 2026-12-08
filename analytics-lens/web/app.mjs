@@ -83,7 +83,7 @@ function renderRecords() {
   $('records-body').querySelectorAll('button[data-id]').forEach(button => {
     button.addEventListener('click', () => openDrawer(button.dataset.id, button));
   });
-  $('record-page-count').textContent = current.length ? `Showing ${start + 1}–${Math.min(start + PAGE_SIZE, current.length)} of ${current.length} synthetic records` : 'No matching records';
+  $('record-page-count').textContent = current.length ? `Showing ${start + 1} to ${Math.min(start + PAGE_SIZE, current.length)} of ${current.length} synthetic records` : 'No matching records';
   $('prev-page').disabled = page === 0;
   $('next-page').disabled = (page + 1) * PAGE_SIZE >= current.length;
 }
@@ -94,7 +94,7 @@ function openDrawer(id, button) {
   returnFocus = button;
   $('detail-title').textContent = row.id;
   $('detail-content').innerHTML = `
-    <div class="note">This is an entirely synthetic application. All event dates were generated for demonstration.</div>
+    <div class="note"></div>
     <div class="detail-grid">
       <div><span>ROLE</span><strong>${esc(row.role)}</strong></div><div><span>DEPARTMENT</span><strong>${esc(row.department)}</strong></div>
       <div><span>CHANNEL</span><strong>${esc(row.channel)}</strong></div><div><span>COHORT</span><strong>${esc(row.cohort)}</strong></div>
@@ -102,7 +102,7 @@ function openDrawer(id, button) {
     </div>
     <h3 style="margin-top:28px">Recorded stage events</h3>
     <div class="timeline">${row.events.map(event => `<div class="event"><strong>${esc(event.stage)}</strong><span>${esc(event.date)}</span></div>`).join('')}</div>
-    <div class="note">A stage event documents simulated workflow progression. This interface does not infer why a status or transition occurred.</div>`;
+    <div class="note"></div>`;
   $('drawer-overlay').hidden = false;
   $('detail-drawer').hidden = false;
   document.body.style.overflow = 'hidden';
